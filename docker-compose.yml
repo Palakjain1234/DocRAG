@@ -1,0 +1,39 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: docrag-server
+    env_file:
+      - ./server/.env
+    environment:
+      # NODE_ENV=development keeps cookie.secure=false so the session cookie
+      # is sent over plain HTTP in this local compose stack.
+      # For a production deployment behind a TLS-terminating proxy, set
+      # NODE_ENV=production — the server already sets trust proxy 1.
+      - NODE_ENV=development
+      - CLIENT_URL=http://localhost:5173
+    ports:
+      - "5000:5000"
+    networks:
+      - docrag-network
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=
+    container_name: docrag-client
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+    networks:
+      - docrag-network
+    restart: unless-stopped
+
+networks:
+  docrag-network:
+    driver: bridge

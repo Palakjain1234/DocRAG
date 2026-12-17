@@ -1,0 +1,11 @@
+import express from 'express';
+import multer from 'multer';
+import { isAuthenticated } from '../middleware/auth.js';
+import { uploadDocument, listDocuments, deleteDocument } from '../controllers/documentController.js';
+const router = express.Router();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
+router.use(isAuthenticated);
+router.post('/upload', upload.single('pdf'), uploadDocument);
+router.get('/', listDocuments);
+router.delete('/:id', deleteDocument);
+export default router;

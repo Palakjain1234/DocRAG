@@ -1,0 +1,13 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Unbounded question in query string — no length cap on req.query.question before it is interpolated into the Groq system prompt. Add a max-length guard (e.g. 2000 chars) in the route or controller and return 400 if exceeded.",
+    "No PDF MIME-type validation — multer accepts any file sent to the upload endpoint; only file extension filtering happens client-side. Add fileFilter to the multer instance to reject non-application/pdf uploads server-side.",
+    "Pinecone/MongoDB upload divergence — if upsertVectors succeeds but Document.create fails (or vice versa), one store has data the other doesn't. Add a cleanup step in the catch block to delete the orphaned Pinecone namespace.",
+    "BM25 index rebuilt per query — buildIndex constructs a full lunr index from all document chunks on every request. For large documents this blocks the event loop briefly. Consider building and caching the index on document upload.",
+    "Page number estimation — chunkingService estimates page numbers by dividing character offset by a fixed 2500 chars/page constant. This is unreliable for PDFs with images, tables, or large variance in page density. pdf-parse returns per-page text in data.pages; use that if accurate page attribution matters for the UI.",
+    "Deleted-user sessions not invalidated — deserializeUser calls User.findById but does not handle a null result. If a user is deleted from MongoDB while holding a valid session, Passport passes null as req.user and downstream req.user._id accesses throw. Add if (!user) return done(null, false) after the findById call.",
+    "Score scale mismatch in MetricsPanel — semanticScore is raw Pinecone cosine similarity and combinedScore is RRF-derived, presented as percentages in the same table. Either normalise semantic scores to the same RRF scale before sending to the client, or annotate column headers to distinguish raw vs. RRF."
+  ],
+  "reviewDoc": "c:\\MERN projects\\DOCRag\\.agents\\tasks\\docrag-build\\review.md"
+}
