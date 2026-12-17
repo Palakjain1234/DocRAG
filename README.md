@@ -54,19 +54,3 @@ The dimension must be exactly 768 because the app embeds with Gemini `text-embed
    docker-compose up --build
    ```
 3. The client is available at http://localhost:5173 and the API at http://localhost:5000.
-
-### Deploy server to Render (Docker deploy)
-
-1. Push your code to GitHub.
-2. In Render, create a new **Web Service** and choose **Docker** as the environment.
-3. Set the root directory to `server/` and the Dockerfile path to `server/Dockerfile`.
-4. Add all environment variables from `server/.env.example` in the Render dashboard.
-5. Render will build and deploy the server image automatically on each push.
-
-### Deploy client to any container host
-
-1. Build the client image: `docker build -t docrag-client ./client`
-2. Push to your container registry: `docker push <registry>/docrag-client`
-3. Deploy the image on any container host (Render, Railway, Fly.io, etc.).
-4. Set the `VITE_API_URL` build argument or environment variable to your deployed server URL.
-   > Note: `VITE_API_URL` is baked in at build time by Vite. Pass it as a build arg in your Dockerfile or update `client/.env` before building.
